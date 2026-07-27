@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# personal data — never committed
+data/
+*.db
+*.npy
+.env
+
+# private project and learning workspace
+docs/PLAN.md
+MISSION.md
+RESOURCES.md
+NOTES.md
+lessons/
+reference/
+learning-records/

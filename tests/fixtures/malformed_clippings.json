@@ -1,0 +1,54 @@
+[
+  {
+    "bookTitle": "A Valid Book",
+    "authors": ["Some Author"],
+    "type": "Highlight",
+    "location": "10-20",
+    "dateAdded": "2022-01-01T00:00:00.000Z",
+    "text": "A perfectly fine highlight.",
+    "checksum": "bbbb0000000000000000000000000001"
+  },
+  {
+    "bookTitle": "Missing Location",
+    "authors": ["Some Author"],
+    "type": "Highlight",
+    "dateAdded": "2022-01-01T00:00:00.000Z",
+    "text": "This record is missing its location field.",
+    "checksum": "bbbb0000000000000000000000000002"
+  },
+  {
+    "bookTitle": "Bad Type",
+    "authors": ["Some Author"],
+    "type": "Bookmark",
+    "location": "1-2",
+    "dateAdded": "2022-01-01T00:00:00.000Z",
+    "text": "This record has an unrecognized type.",
+    "checksum": "bbbb0000000000000000000000000003"
+  },
+  {
+    "bookTitle": "Bad Location Format",
+    "authors": ["Some Author"],
+    "type": "Highlight",
+    "location": "not-a-range",
+    "dateAdded": "2022-01-01T00:00:00.000Z",
+    "text": "This record has a malformed location.",
+    "checksum": "bbbb0000000000000000000000000004"
+  },
+  {
+    "bookTitle": "No Date Added",
+    "authors": ["Some Author"],
+    "type": "Highlight",
+    "location": "5-6",
+    "text": "This record has no dateAdded, which is valid but should warn.",
+    "checksum": "bbbb0000000000000000000000000005"
+  },
+  {
+    "bookTitle": "Empty Authors",
+    "authors": [],
+    "type": "Highlight",
+    "location": "7-8",
+    "dateAdded": "2022-01-01T00:00:00.000Z",
+    "text": "This record has no authors.",
+    "checksum": "bbbb0000000000000000000000000006"
+  }
+]

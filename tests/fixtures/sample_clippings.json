@@ -1,0 +1,65 @@
+[
+  {
+    "bookTitle": "Thinking, Fast and Slow",
+    "authors": ["Daniel Kahneman"],
+    "type": "Highlight",
+    "location": "1200-1200",
+    "dateAdded": "2021-03-01T10:00:00.000Z",
+    "text": "Nothing in life is as important as you think it is while you are thinking about it.",
+    "checksum": "aaaa0000000000000000000000000001"
+  },
+  {
+    "bookTitle": "Thinking, Fast and Slow",
+    "authors": ["Daniel Kahneman"],
+    "type": "Highlight",
+    "location": "1200-1210",
+    "dateAdded": "2021-03-01T10:00:05.000Z",
+    "text": "Nothing in life is as important as you think it is while you are thinking about it. This is the essence of the focusing illusion.",
+    "checksum": "aaaa0000000000000000000000000002"
+  },
+  {
+    "bookTitle": "Thinking, Fast and Slow",
+    "authors": ["Daniel Kahneman"],
+    "type": "Note",
+    "location": "1200-1200",
+    "dateAdded": "2021-03-01T10:01:00.000Z",
+    "text": "focusing illusion — reread this",
+    "checksum": "aaaa0000000000000000000000000003"
+  },
+  {
+    "bookTitle": "Thinking Fast and Slow",
+    "authors": ["Daniel  Kahneman"],
+    "type": "Highlight",
+    "location": "3400-3400",
+    "dateAdded": "2021-04-15T09:00:00.000Z",
+    "text": "A reliable way to make people believe in falsehoods is frequent repetition.",
+    "checksum": "aaaa0000000000000000000000000004"
+  },
+  {
+    "bookTitle": "Mirrors",
+    "authors": ["Eduardo Galeano"],
+    "type": "Highlight",
+    "location": "480-480",
+    "dateAdded": "2019-11-06T11:36:03.000Z",
+    "text": "War is God's way of teaching us geography.",
+    "checksum": "aaaa0000000000000000000000000005"
+  },
+  {
+    "bookTitle": "Mirrors",
+    "authors": ["Eduardo Galeano"],
+    "type": "Highlight",
+    "location": "900-900",
+    "dateAdded": "2019-12-01T08:00:00.000Z",
+    "text": "History never really says goodbye. History says, see you later.",
+    "checksum": "aaaa0000000000000000000000000006"
+  },
+  {
+    "bookTitle": "Zhuangzi",
+    "authors": ["Zhuang Zhou"],
+    "type": "Highlight",
+    "location": "50-50",
+    "dateAdded": "2023-06-10T12:00:00.000Z",
+    "text": "Flow with whatever may happen and let your mind be free.",
+    "checksum": "aaaa0000000000000000000000000007"
+  }
+]

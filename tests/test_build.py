@@ -99,6 +99,179 @@ def test_deleting_a_highlight_is_classified_as_deleted_and_absent_from_new_items
     assert second.manifest.deleted_count == 1
     assert not any(i.title == "Zhuangzi" for i in second.items)
 
+    import sqlite3
+
+    conn = sqlite3.connect(Path(second.artifact_dir) / "index.db")
+    try:
+        title_matches = conn.execute("SELECT id FROM items WHERE title = 'Zhuangzi'").fetchall()
+        text_matches = conn.execute(
+            "SELECT items.id FROM items_fts JOIN items ON items.rowid = items_fts.rowid "
+            "WHERE items_fts MATCH 'flow'"
+        ).fetchall()
+    finally:
+        conn.close()
+    assert title_matches == []
+    assert text_matches == []
+
+
+def test_rerun_on_unchanged_input_produces_byte_stable_artifact_files(tmp_path, sample_corpus_path, fake_embedder):
+    output_root = tmp_path / "artifact"
+    first = build_artifact(sample_corpus_path, prior_artifact_dir=None, output_root=output_root, embedder=fake_embedder)
+
+    second = build_artifact(
+        sample_corpus_path,
+        prior_artifact_dir=Path(first.artifact_dir),
+        output_root=output_root,
+        embedder=fake_embedder,
+    )
+
+    assert second.manifest.file_checksums == first.manifest.file_checksums
+
+
+def test_adding_a_highlight_is_classified_as_added_and_prior_records_keep_their_status(
+    tmp_path, sample_corpus_path, fake_embedder
+):
+    output_root = tmp_path / "artifact"
+    first = build_artifact(sample_corpus_path, prior_artifact_dir=None, output_root=output_root, embedder=fake_embedder)
+
+    corpus = json.loads(sample_corpus_path.read_text())
+    corpus.append(
+        {
+            "bookTitle": "New Book",
+            "authors": ["New Author"],
+            "type": "Highlight",
+            "location": "10-10",
+            "dateAdded": "2024-01-01T00:00:00.000Z",
+            "text": "A brand new highlight not in the prior artifact.",
+            "checksum": "aaaa0000000000000000000000000099",
+        }
+    )
+    extended_path = tmp_path / "extended_clippings.json"
+    extended_path.write_text(json.dumps(corpus))
+
+    second = build_artifact(
+        extended_path, prior_artifact_dir=Path(first.artifact_dir), output_root=output_root, embedder=fake_embedder
+    )
+
+    assert second.manifest.added_count == 1
+    assert second.manifest.changed_count == 0
+    assert second.manifest.deleted_count == 0
+    assert len(second.items) == len(first.items) + 1
+    assert any(i.title == "New Book" for i in second.items)
+
+
+def test_extended_highlight_across_a_sync_is_classified_as_delete_and_add(tmp_path, fake_embedder):
+    # An extended/overlapping highlight is only merge-eligible within a single
+    # build (canonicalize.py). Once a highlight has already been promoted,
+    # extending its location range across a sync produces a new source_id:
+    # there is no stable upstream signal to link it back to the prior record,
+    # so it is classified as a deletion of the old slot plus an addition of
+    # the new one, rather than fabricated as a "change".
+    records = [
+        {
+            "bookTitle": "Extend Book",
+            "authors": ["Some Author"],
+            "type": "Highlight",
+            "location": "500-500",
+            "dateAdded": "2022-01-01T00:00:00.000Z",
+            "text": "a partial highlight",
+            "checksum": "ffff0000000000000000000000000001",
+        }
+    ]
+    corpus_path = tmp_path / "extend.json"
+    corpus_path.write_text(json.dumps(records))
+
+    output_root = tmp_path / "artifact"
+    first = build_artifact(corpus_path, prior_artifact_dir=None, output_root=output_root, embedder=fake_embedder)
+    assert first.manifest.added_count == 1
+
+    extended_records = [
+        {
+            "bookTitle": "Extend Book",
+            "authors": ["Some Author"],
+            "type": "Highlight",
+            "location": "500-510",
+            "dateAdded": "2022-01-01T00:00:00.000Z",
+            "text": "a partial highlight extended further",
+            "checksum": "ffff0000000000000000000000000002",
+        }
+    ]
+    extended_path = tmp_path / "extend_v2.json"
+    extended_path.write_text(json.dumps(extended_records))
+
+    second = build_artifact(
+        extended_path, prior_artifact_dir=Path(first.artifact_dir), output_root=output_root, embedder=fake_embedder
+    )
+
+    assert second.manifest.added_count == 1
+    assert second.manifest.deleted_count == 1
+    assert second.manifest.changed_count == 0
+    assert len(second.items) == 1
+    assert second.items[0].text == "a partial highlight extended further"
+
+
+def test_schema_version_change_triggers_full_rebuild_warning(tmp_path, sample_corpus_path, fake_embedder, monkeypatch):
+    output_root = tmp_path / "artifact"
+    first = build_artifact(sample_corpus_path, prior_artifact_dir=None, output_root=output_root, embedder=fake_embedder)
+
+    monkeypatch.setattr("marginalia.ingest.build.SCHEMA_VERSION", "2")
+
+    second = build_artifact(
+        sample_corpus_path, prior_artifact_dir=Path(first.artifact_dir), output_root=output_root, embedder=fake_embedder
+    )
+
+    assert any("schema_version" in w for w in second.manifest.warnings)
+
+
+def test_embedding_model_change_triggers_full_rebuild_warning(tmp_path, sample_corpus_path, fake_embedder):
+    output_root = tmp_path / "artifact"
+    first = build_artifact(sample_corpus_path, prior_artifact_dir=None, output_root=output_root, embedder=fake_embedder)
+
+    class OtherEmbedder:
+        model_name = "a-different-model"
+        model_revision = "rev-2"
+
+        def encode(self, texts):
+            return fake_embedder.encode(texts)
+
+    second = build_artifact(
+        sample_corpus_path,
+        prior_artifact_dir=Path(first.artifact_dir),
+        output_root=output_root,
+        embedder=OtherEmbedder(),
+    )
+
+    assert any("embedding model" in w for w in second.manifest.warnings)
+
+
+def test_changed_canonicalization_rule_triggers_full_rebuild_not_a_silent_unchanged(
+    tmp_path, sample_corpus_path, fake_embedder, monkeypatch
+):
+    # A canonicalization rule change (e.g. a different id-derivation
+    # algorithm) is expected to bump SCHEMA_VERSION, since it changes the
+    # meaning of the artifact's identity scheme. With unchanged source
+    # content but a different id-derivation salt standing in for the rule
+    # change, every record's id differs from the prior artifact's, so the
+    # build must classify them "changed" (not silently "unchanged") and
+    # surface the version-mismatch warning.
+    output_root = tmp_path / "artifact"
+    first = build_artifact(sample_corpus_path, prior_artifact_dir=None, output_root=output_root, embedder=fake_embedder)
+
+    import marginalia.ingest.canonicalize as canon_module
+
+    real_derive_id = canon_module._derive_id
+    monkeypatch.setattr(canon_module, "_derive_id", lambda source_id, checksum: real_derive_id(source_id, checksum + "-v2"))
+    monkeypatch.setattr("marginalia.ingest.build.SCHEMA_VERSION", "2")
+
+    second = build_artifact(
+        sample_corpus_path, prior_artifact_dir=Path(first.artifact_dir), output_root=output_root, embedder=fake_embedder
+    )
+
+    assert second.manifest.changed_count == len(first.items)
+    assert second.manifest.added_count == 0
+    assert second.manifest.deleted_count == 0
+    assert any("schema_version" in w for w in second.manifest.warnings)
+
 
 def test_deterministic_ids_are_stable_across_reruns_on_unchanged_input(tmp_path, sample_corpus_path, fake_embedder):
     output_root_a = tmp_path / "a"

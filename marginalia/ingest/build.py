@@ -57,6 +57,9 @@ def build_artifact(
     added, changed, unchanged, deleted = _classify(items, prior_items)
     absorbed = sum(len(item.merged_source_ids) for item in items)
 
+    prior_manifest = _load_prior_manifest(prior_artifact_dir)
+    warnings = warnings + _version_change_warnings(prior_manifest, embedder)
+
     build_id = f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')}"
     build_dir = output_root / "builds" / build_id
     build_dir.mkdir(parents=True, exist_ok=False)
@@ -126,6 +129,43 @@ def _load_prior_items(prior_artifact_dir: Path | None) -> list[ContextItem]:
         d["added_at"] = datetime.fromisoformat(d["added_at"]) if d["added_at"] else None
         items.append(ContextItem(**d))
     return items
+
+
+def _load_prior_manifest(prior_artifact_dir: Path | None) -> Manifest | None:
+    if prior_artifact_dir is None:
+        return None
+    manifest_path = Path(prior_artifact_dir) / "manifest.json"
+    if not manifest_path.exists():
+        return None
+    return Manifest(**json.loads(manifest_path.read_text()))
+
+
+def _version_change_warnings(prior_manifest: Manifest | None, embedder: Embedder) -> list[str]:
+    """Flag config-driven full rebuilds (schema/canonicalization or embedding
+    model changes) so the manifest never reads as a silent no-op sync when the
+    representation itself changed underneath unchanged content. A
+    canonicalization rule change is expected to bump SCHEMA_VERSION, so both
+    share this one signal.
+    """
+    if prior_manifest is None:
+        return []
+
+    warnings = []
+    if prior_manifest.schema_version != SCHEMA_VERSION:
+        warnings.append(
+            "full rebuild: schema_version changed from "
+            f"{prior_manifest.schema_version!r} to {SCHEMA_VERSION!r}"
+        )
+    if (
+        prior_manifest.embedding_model != embedder.model_name
+        or prior_manifest.embedding_revision != embedder.model_revision
+    ):
+        warnings.append(
+            "full rebuild: embedding model changed from "
+            f"{prior_manifest.embedding_model!r}@{prior_manifest.embedding_revision!r} to "
+            f"{embedder.model_name!r}@{embedder.model_revision!r}"
+        )
+    return warnings
 
 
 def _classify(

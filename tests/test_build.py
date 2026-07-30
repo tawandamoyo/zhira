@@ -244,16 +244,16 @@ def test_embedding_model_change_triggers_full_rebuild_warning(tmp_path, sample_c
     assert any("embedding model" in w for w in second.manifest.warnings)
 
 
-def test_changed_canonicalization_rule_triggers_full_rebuild_not_a_silent_unchanged(
+def test_changed_canonicalization_rule_triggers_full_rebuild_warning_not_fake_changed_counts(
     tmp_path, sample_corpus_path, fake_embedder, monkeypatch
 ):
     # A canonicalization rule change (e.g. a different id-derivation
     # algorithm) is expected to bump SCHEMA_VERSION, since it changes the
-    # meaning of the artifact's identity scheme. With unchanged source
-    # content but a different id-derivation salt standing in for the rule
-    # change, every record's id differs from the prior artifact's, so the
-    # build must classify them "changed" (not silently "unchanged") and
-    # surface the version-mismatch warning.
+    # meaning of the artifact's identity scheme. Classification counts track
+    # content identity (source_checksum), not the derived id, so unchanged
+    # source content with a different id-derivation salt still classifies as
+    # "unchanged" per record -- the version-mismatch warning is what signals
+    # the representation-level rebuild, not a fabricated per-item "changed".
     output_root = tmp_path / "artifact"
     first = build_artifact(sample_corpus_path, prior_artifact_dir=None, output_root=output_root, embedder=fake_embedder)
 
@@ -267,7 +267,7 @@ def test_changed_canonicalization_rule_triggers_full_rebuild_not_a_silent_unchan
         sample_corpus_path, prior_artifact_dir=Path(first.artifact_dir), output_root=output_root, embedder=fake_embedder
     )
 
-    assert second.manifest.changed_count == len(first.items)
+    assert second.manifest.changed_count == 0
     assert second.manifest.added_count == 0
     assert second.manifest.deleted_count == 0
     assert any("schema_version" in w for w in second.manifest.warnings)

@@ -179,7 +179,7 @@ def _classify(
         prior_item = prior_by_source.get(source_id)
         if prior_item is None:
             added += 1
-        elif prior_item.id == item.id:
+        elif prior_item.source_checksum == item.source_checksum:
             unchanged += 1
         else:
             changed += 1

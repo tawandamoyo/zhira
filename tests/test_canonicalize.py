@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from marginalia.ingest.canonicalize import canonicalize, derive_book_id, normalize_author, normalize_title
-from marginalia.ingest.parse import RawRecord, parse_corpus
+from zhira.ingest.canonicalize import canonicalize, derive_book_id, normalize_author, normalize_title
+from zhira.ingest.parse import RawRecord, parse_corpus
 
 
 def test_book_id_canonicalizes_punctuation_and_whitespace_variants():
@@ -21,7 +21,7 @@ def test_normalize_author_collapses_internal_whitespace():
 
 
 def test_overlapping_highlight_is_merged_into_superset(sample_corpus_path):
-    from marginalia.ingest.canonicalize import canonicalize
+    from zhira.ingest.canonicalize import canonicalize
 
     parsed = parse_corpus(sample_corpus_path)
     items, warnings, rejected = canonicalize(parsed.records)
@@ -40,7 +40,7 @@ def test_overlapping_highlight_is_merged_into_superset(sample_corpus_path):
 
 
 def test_note_at_same_location_as_highlight_is_not_merged(sample_corpus_path):
-    from marginalia.ingest.canonicalize import canonicalize
+    from zhira.ingest.canonicalize import canonicalize
 
     parsed = parse_corpus(sample_corpus_path)
     items, _, _ = canonicalize(parsed.records)
@@ -51,7 +51,7 @@ def test_note_at_same_location_as_highlight_is_not_merged(sample_corpus_path):
 
 
 def test_distinct_location_same_book_shares_book_id_without_merging(sample_corpus_path):
-    from marginalia.ingest.canonicalize import canonicalize
+    from zhira.ingest.canonicalize import canonicalize
 
     parsed = parse_corpus(sample_corpus_path)
     items, _, _ = canonicalize(parsed.records)

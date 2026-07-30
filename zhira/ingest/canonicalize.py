@@ -8,8 +8,8 @@ import hashlib
 import re
 from dataclasses import dataclass
 
-from marginalia.ingest.parse import RawRecord
-from marginalia.models import ContextItem
+from zhira.ingest.parse import RawRecord
+from zhira.models import ContextItem
 
 _WHITESPACE_RE = re.compile(r"\s+")
 _PUNCT_RE = re.compile(r"[.,;:]")

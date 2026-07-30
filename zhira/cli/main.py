@@ -1,4 +1,4 @@
-"""marginalia CLI entrypoint (docs/PLAN.md §5.5)."""
+"""zhira CLI entrypoint (docs/PLAN.md §5.5)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from marginalia.ingest.build import build_artifact
+from zhira.ingest.build import build_artifact
 
 DEFAULT_ARTIFACT_ROOT = Path("data/artifact")
 
@@ -51,7 +51,7 @@ def _cmd_sync(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="marginalia")
+    parser = argparse.ArgumentParser(prog="zhira")
     parser.add_argument(
         "--artifact-root", default=str(DEFAULT_ARTIFACT_ROOT), help="Artifact output root directory"
     )

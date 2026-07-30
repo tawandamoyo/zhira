@@ -95,8 +95,8 @@ Day 2 on top of this artifact.
     embeddings, and any private trace excluded from version control by
     default, so that I can't accidentally commit personal reading data.
 21. As the project owner, I want ingest/sync to run as CLI commands
-    (`marginalia ingest --corpus PATH`, `marginalia sync --corpus PATH`,
-    `marginalia doctor`), so that the pipeline is directly operable without
+    (`zhira ingest --corpus PATH`, `zhira sync --corpus PATH`,
+    `zhira doctor`), so that the pipeline is directly operable without
     writing a script each time.
 22. As the project owner, I want the five product-job baselines (recover a
     remembered passage, compare treatments across books, pick a book to
@@ -118,8 +118,8 @@ Day 2 on top of this artifact.
   manifest fields from §5.2 (counts by kind, added/changed/deleted/merged/
   rejected, warnings, checksums) so tests can assert on it directly without
   reaching into files. This is the seam the contract test suite (§6.1) and
-  the sync test matrix (§5.2) exercise. `marginalia ingest`, `marginalia
-  sync`, and `marginalia doctor` are thin CLI wiring over this function (and
+  the sync test matrix (§5.2) exercise. `zhira ingest`, `zhira
+  sync`, and `zhira doctor` are thin CLI wiring over this function (and
   over reading a manifest for `doctor`) and are not independently tested
   beyond a smoke-level check that wiring doesn't crash.
 - **Secondary seam — `search(query, artifact_dir, mode) -> list[SearchResult]`**:
@@ -127,10 +127,10 @@ Day 2 on top of this artifact.
   `dense`; hybrid/RRF is out of scope for Day 1, arriving Day 2). This is
   where the BM25 and dense baselines are exercised and where Day 2's hybrid
   mode and the MCP tools will plug in later without touching lifecycle code.
-- **Modules**: `marginalia/ingest` (parse, validate, canonicalize, dedup,
-  sync, atomic promote, manifest writer), `marginalia/retrieval` (BM25 over
+- **Modules**: `zhira/ingest` (parse, validate, canonicalize, dedup,
+  sync, atomic promote, manifest writer), `zhira/retrieval` (BM25 over
   FTS5, dense over sentence-transformer, shared `search` entry point),
-  `marginalia/cli` (command wiring only). `marginalia/eval` gets the contract
+  `zhira/cli` (command wiring only). `zhira/eval` gets the contract
   test harness and local benchmark runner scaffolding, populated further in
   Day 2.
 - **`ContextItem` shape**: as specified in PLAN.md §5.1 — `id`, `source_id`,
@@ -169,11 +169,11 @@ Day 2 on top of this artifact.
   calls, SQL statements, or embedding vector internals. Tests should survive a
   rewrite of the indexing internals as long as the manifest and search
   contracts hold.
-- `marginalia/ingest` is tested through `build_artifact()` against the
+- `zhira/ingest` is tested through `build_artifact()` against the
   fixture corpus, covering the full sync test matrix from §5.2. This is the
   contract test suite referenced in PLAN.md §6.1 and §11.1 ("all public tests
   pass from a clean checkout with locked dependencies").
-- `marginalia/retrieval` is tested through `search()` against the fixture
+- `zhira/retrieval` is tested through `search()` against the fixture
   corpus for both `bm25` and `dense` modes — basic sanity (known query surfaces
   a known fixture item) rather than quality benchmarking, since the 15–25
   question gold-set evaluation is a Day 2 concern per §6.2 and §9.

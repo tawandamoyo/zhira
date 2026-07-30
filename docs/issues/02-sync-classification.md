@@ -28,7 +28,7 @@ Cover the full sync test matrix from docs/PLAN.md §5.2:
 - Changed embedding model
 - Interrupted build
 
-`marginalia sync --corpus PATH` is thin CLI wiring over this function.
+`zhira sync --corpus PATH` is thin CLI wiring over this function.
 
 ## Acceptance criteria
 
@@ -53,7 +53,7 @@ Cover the full sync test matrix from docs/PLAN.md §5.2:
       prior artifact promoted and usable
 - [ ] The manifest's added/changed/deleted/merged/rejected counts are correct
       for every fixture scenario above
-- [ ] `marginalia sync --corpus PATH` runs the diff-and-promote path
+- [ ] `zhira sync --corpus PATH` runs the diff-and-promote path
       end-to-end against a previously-built fixture artifact
 
 ## Blocked by

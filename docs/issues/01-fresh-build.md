@@ -24,7 +24,7 @@ counts — all zero except `added` on a fresh build — data-quality warnings,
 embedding model name + revision, retrieval config version, per-file checksums,
 privacy classification).
 
-`marginalia ingest --corpus PATH` is thin CLI wiring over this function.
+`zhira ingest --corpus PATH` is thin CLI wiring over this function.
 
 `ContextItem` and manifest schema fields are authored/reviewed by Tawanda, not
 generated blind by an agent, per the working agreement in docs/PLAN.md §8.
@@ -48,7 +48,7 @@ generated blind by an agent, per the working agreement in docs/PLAN.md §8.
       manifest, not a "latest" alias
 - [ ] Both the FTS5 index and the embeddings matrix are present and readable
       in the promoted artifact directory
-- [ ] `marginalia ingest --corpus PATH` runs `build_artifact()` end-to-end
+- [ ] `zhira ingest --corpus PATH` runs `build_artifact()` end-to-end
       against the fixture corpus without a prior artifact and exits 0
 - [ ] Source corpus, generated database, and embeddings are excluded from
       version control (`.gitignore` covers the artifact output directory)

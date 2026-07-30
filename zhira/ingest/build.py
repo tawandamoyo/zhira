@@ -19,17 +19,17 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from marginalia.ingest.canonicalize import canonicalize
-from marginalia.ingest.parse import parse_corpus
-from marginalia.models import BuildResult, ContextItem, Manifest
-from marginalia.retrieval.embeddings import (
+from zhira.ingest.canonicalize import canonicalize
+from zhira.ingest.parse import parse_corpus
+from zhira.models import BuildResult, ContextItem, Manifest
+from zhira.retrieval.embeddings import (
     Embedder,
     SentenceTransformerEmbedder,
     build_embeddings,
     load_embeddings,
     save_embeddings,
 )
-from marginalia.retrieval.fts import build_fts_index
+from zhira.retrieval.fts import build_fts_index
 
 ARTIFACT_VERSION = "1"
 SCHEMA_VERSION = "1"

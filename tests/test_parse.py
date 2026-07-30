@@ -4,7 +4,7 @@ import json
 
 from tests.conftest import FIXTURES_DIR
 
-from marginalia.ingest.parse import parse_corpus
+from zhira.ingest.parse import parse_corpus
 
 
 def test_valid_fixture_parses_all_records(sample_corpus_path):

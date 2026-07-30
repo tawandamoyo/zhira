@@ -14,7 +14,7 @@ in issue 01. This is a separate entry point from `build_artifact()` — it only
 reads a promoted artifact and returns ranked results, so it will be the same
 retrieval core the CLI, and later MCP tools, both call.
 
-`marginalia search QUERY` is thin CLI wiring over `search(..., mode="bm25")`.
+`zhira search QUERY` is thin CLI wiring over `search(..., mode="bm25")`.
 
 ## Acceptance criteria
 
@@ -26,7 +26,7 @@ retrieval core the CLI, and later MCP tools, both call.
 - [ ] A query with no lexical match returns an empty result set, not an error
 - [ ] `search()` reads only the promoted artifact directory — it does not
       reach into ingest/sync internals or reimplement parsing
-- [ ] `marginalia search QUERY` runs end-to-end against a fixture artifact
+- [ ] `zhira search QUERY` runs end-to-end against a fixture artifact
       built by issue 01 and prints ranked results
 
 ## Blocked by

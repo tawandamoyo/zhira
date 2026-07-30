@@ -11,7 +11,7 @@ from typing import Protocol
 
 import numpy as np
 
-from marginalia.models import ContextItem
+from zhira.models import ContextItem
 
 DEFAULT_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 DEFAULT_MODEL_REVISION = "8b3219a92973c328a8e22fadcfa821b5dc75636a"

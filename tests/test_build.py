@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from marginalia.ingest.build import build_artifact
+from zhira.ingest.build import build_artifact
 
 
 def test_fresh_build_writes_manifest_with_all_required_fields(tmp_path, sample_corpus_path, fake_embedder):
@@ -214,7 +214,7 @@ def test_schema_version_change_triggers_full_rebuild_warning(tmp_path, sample_co
     output_root = tmp_path / "artifact"
     first = build_artifact(sample_corpus_path, prior_artifact_dir=None, output_root=output_root, embedder=fake_embedder)
 
-    monkeypatch.setattr("marginalia.ingest.build.SCHEMA_VERSION", "2")
+    monkeypatch.setattr("zhira.ingest.build.SCHEMA_VERSION", "2")
 
     second = build_artifact(
         sample_corpus_path, prior_artifact_dir=Path(first.artifact_dir), output_root=output_root, embedder=fake_embedder
@@ -257,11 +257,11 @@ def test_changed_canonicalization_rule_triggers_full_rebuild_warning_not_fake_ch
     output_root = tmp_path / "artifact"
     first = build_artifact(sample_corpus_path, prior_artifact_dir=None, output_root=output_root, embedder=fake_embedder)
 
-    import marginalia.ingest.canonicalize as canon_module
+    import zhira.ingest.canonicalize as canon_module
 
     real_derive_id = canon_module._derive_id
     monkeypatch.setattr(canon_module, "_derive_id", lambda source_id, checksum: real_derive_id(source_id, checksum + "-v2"))
-    monkeypatch.setattr("marginalia.ingest.build.SCHEMA_VERSION", "2")
+    monkeypatch.setattr("zhira.ingest.build.SCHEMA_VERSION", "2")
 
     second = build_artifact(
         sample_corpus_path, prior_artifact_dir=Path(first.artifact_dir), output_root=output_root, embedder=fake_embedder
@@ -289,7 +289,7 @@ def test_corrupted_index_file_fails_validation_and_is_not_promoted(
 ):
     output_root = tmp_path / "artifact"
 
-    import marginalia.retrieval.fts as fts_module
+    import zhira.retrieval.fts as fts_module
 
     real_build_fts_index = fts_module.build_fts_index
 
@@ -300,7 +300,7 @@ def test_corrupted_index_file_fails_validation_and_is_not_promoted(
         with open(db_path, "r+b") as f:
             f.truncate(4)
 
-    monkeypatch.setattr("marginalia.ingest.build.build_fts_index", _corrupting_build_fts_index)
+    monkeypatch.setattr("zhira.ingest.build.build_fts_index", _corrupting_build_fts_index)
 
     with pytest.raises(ValueError):
         build_artifact(sample_corpus_path, prior_artifact_dir=None, output_root=output_root, embedder=fake_embedder)
@@ -313,7 +313,7 @@ def test_truncated_items_jsonl_fails_validation_and_is_not_promoted(
 ):
     output_root = tmp_path / "artifact"
 
-    import marginalia.ingest.build as build_module
+    import zhira.ingest.build as build_module
 
     real_write_items = build_module._write_items
 
@@ -324,7 +324,7 @@ def test_truncated_items_jsonl_fails_validation_and_is_not_promoted(
         lines = path.read_text().splitlines()
         path.write_text("\n".join(lines[:-1]) + "\n")
 
-    monkeypatch.setattr("marginalia.ingest.build._write_items", _dropping_write_items)
+    monkeypatch.setattr("zhira.ingest.build._write_items", _dropping_write_items)
 
     with pytest.raises(ValueError):
         build_artifact(sample_corpus_path, prior_artifact_dir=None, output_root=output_root, embedder=fake_embedder)
@@ -339,7 +339,7 @@ def test_dropped_fts_table_fails_validation_and_is_not_promoted(
 
     import sqlite3
 
-    import marginalia.retrieval.fts as fts_module
+    import zhira.retrieval.fts as fts_module
 
     real_build_fts_index = fts_module.build_fts_index
 
@@ -352,7 +352,7 @@ def test_dropped_fts_table_fails_validation_and_is_not_promoted(
         finally:
             conn.close()
 
-    monkeypatch.setattr("marginalia.ingest.build.build_fts_index", _dropping_build_fts_index)
+    monkeypatch.setattr("zhira.ingest.build.build_fts_index", _dropping_build_fts_index)
 
     with pytest.raises(ValueError, match="items_fts"):
         build_artifact(sample_corpus_path, prior_artifact_dir=None, output_root=output_root, embedder=fake_embedder)
@@ -403,7 +403,7 @@ def test_interrupted_build_leaves_no_promoted_artifact(tmp_path, sample_corpus_p
     def _boom(*args, **kwargs):
         raise RuntimeError("simulated interruption")
 
-    monkeypatch.setattr("marginalia.ingest.build.build_fts_index", _boom)
+    monkeypatch.setattr("zhira.ingest.build.build_fts_index", _boom)
 
     with pytest.raises(RuntimeError):
         build_artifact(sample_corpus_path, prior_artifact_dir=None, output_root=output_root, embedder=fake_embedder)
@@ -423,7 +423,7 @@ def test_interrupted_sync_leaves_prior_artifact_promoted_and_usable(
     def _boom(*args, **kwargs):
         raise RuntimeError("simulated interruption")
 
-    monkeypatch.setattr("marginalia.ingest.build.build_fts_index", _boom)
+    monkeypatch.setattr("zhira.ingest.build.build_fts_index", _boom)
 
     with pytest.raises(RuntimeError):
         build_artifact(

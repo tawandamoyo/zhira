@@ -6,8 +6,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from marginalia.models import ContextItem
-from marginalia.retrieval.embeddings import Embedder
+from zhira.models import ContextItem
+from zhira.retrieval.embeddings import Embedder
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
 

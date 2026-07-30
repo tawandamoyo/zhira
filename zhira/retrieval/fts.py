@@ -5,7 +5,7 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
-from marginalia.models import ContextItem
+from zhira.models import ContextItem
 
 _SCHEMA = """
 CREATE TABLE items (
